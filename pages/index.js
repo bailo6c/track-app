@@ -47,11 +47,11 @@ export default function TrackApp() {
     const dossiersRef = collection(db, `users/${user.uid}/dossiers`);
     const historiqueRef = collection(db, `users/${user.uid}/historique`);
     const unsubDossiers = onSnapshot(dossiersRef, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+      const data = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
       setDossiers(data);
     });
     const unsubHistorique = onSnapshot(historiqueRef, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ docId: doc.id, ...doc.data() }));
+      const data = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
       setHistorique(data);
     });
     return () => {
@@ -179,7 +179,7 @@ export default function TrackApp() {
     const dernierID = dossiersAVider[dossiersAVider.length - 1].id;
     const vidage = {
       date: new Date().toISOString(),
-      plage: `${premierID} → ${dernierID}`,
+      plage: `${premierID} - ${dernierID}`,
       montant: montantTotal,
       nbDossiers: 50,
       dossiers: dossiersAVider.map(d => ({ id: d.id, date: d.date }))
@@ -302,10 +302,10 @@ export default function TrackApp() {
 
   if (activeSection === 'home') {
     const menuItems = [
-      { id: 'nouveau', icon: '➕', title: 'Ouvrir un dossier', desc: 'Creer un nouveau dossier', color: '#3B82F6' },
-      { id: 'resume', icon: '📋', title: 'Resume', desc: `${dossiers.length} dossiers`, color: '#10B981' },
-      { id: 'caisse', icon: '💼', title: 'Caisse', desc: 'Gerer les revenus', color: '#8B5CF6' },
-      { id: 'apropos', icon: 'ℹ️', title: 'A propos', desc: 'Informations', color: '#F59E0B' }
+      { id: 'nouveau', icon: '➕', title: 'Ouvrir un dossier', desc: 'Creer un nouveau dossier' },
+      { id: 'resume', icon: '📋', title: 'Resume', desc: `${dossiers.length} dossiers` },
+      { id: 'caisse', icon: '💼', title: 'Caisse', desc: 'Gerer les revenus' },
+      { id: 'apropos', icon: 'ℹ️', title: 'A propos', desc: 'Informations' }
     ];
     return (
       <div style={styles.container}>
@@ -318,7 +318,7 @@ export default function TrackApp() {
           </div>
           <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px'}}>
             {menuItems.map(item => (
-              <button key={item.id} onClick={() => setActiveSection(item.id)} style={{...styles.card, textAlign: 'left', cursor: 'pointer', border: 'none', transition: 'transform 0.2s', padding: '32px'}} onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-4px)'} onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
+              <button key={item.id} onClick={() => setActiveSection(item.id)} style={{...styles.card, textAlign: 'left', cursor: 'pointer', border: 'none', padding: '32px'}}>
                 <div style={{fontSize: '48px', marginBottom: '16px'}}>{item.icon}</div>
                 <h2 style={{fontSize: '24px', fontWeight: 'bold', color: '#1F2937', marginBottom: '8px'}}>{item.title}</h2>
                 <p style={{color: '#6B7280', fontSize: '16px'}}>{item.desc}</p>
@@ -339,11 +339,11 @@ export default function TrackApp() {
           <div style={styles.card}>
             <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px'}}>
               <h1 style={{fontSize: '32px', fontWeight: 'bold', color: '#1F2937'}}>{editMode ? 'Modifier le dossier' : 'Nouveau dossier'}</h1>
-              <button onClick={() => { resetForm(); setActiveSection('home'); }} style={{...styles.button, ...styles.buttonSecondary}}>✖ Fermer</button>
+              <button onClick={() => { resetForm(); setActiveSection('home'); }} style={{...styles.button, ...styles.buttonSecondary}}>Fermer</button>
             </div>
             <div style={{display: 'flex', flexDirection: 'column', gap: '24px'}}>
               <div style={{background: '#EFF6FF', borderRadius: '12px', padding: '24px'}}>
-                <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>📋 Informations</h2>
+                <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>Informations</h2>
                 <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px'}}>
                   <div>
                     <label style={styles.label}>ID du dossier *</label>
@@ -355,11 +355,11 @@ export default function TrackApp() {
                   </div>
                   <div>
                     <label style={styles.label}>Chauffeur *</label>
-                    <input type="text" value={formData.chauffeur} onChange={(e) => setFormData({...formData, chauffeur: e.target.value})} style={styles.input} placeholder="Nom du chauffeur" />
+                    <input type="text" value={formData.chauffeur} onChange={(e) => setFormData({...formData, chauffeur: e.target.value})} style={styles.input} placeholder="Nom" />
                   </div>
                   <div>
                     <label style={styles.label}>Telephone *</label>
-                    <input type="tel" value={formData.telephone} onChange={(e) => setFormData({...formData, telephone: e.target.value})} style={styles.input} placeholder="+224..." />
+                    <input type="tel" value={formData.telephone} onChange={(e) => setFormData({...formData, telephone: e.target.value})} style={styles.input} placeholder="+224" />
                   </div>
                   <div>
                     <label style={styles.label}>Immatriculation *</label>
@@ -372,7 +372,7 @@ export default function TrackApp() {
                 </div>
               </div>
               <div style={{background: '#FFF7ED', borderRadius: '12px', padding: '24px'}}>
-                <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>💰 Depenses</h2>
+                <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>Depenses</h2>
                 <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px'}}>
                   {[
                     { key: 'location', label: 'Location' },
@@ -402,11 +402,11 @@ export default function TrackApp() {
                 </div>
               </div>
               <div style={{background: '#F9FAFB', borderRadius: '12px', padding: '24px'}}>
-                <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>📝 Details</h2>
-                <textarea value={formData.details} onChange={(e) => setFormData({...formData, details: e.target.value})} style={{...styles.input, minHeight: '100px', fontFamily: 'inherit', resize: 'vertical'}} placeholder="Notes supplementaires sur le voyage..." />
+                <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>Details</h2>
+                <textarea value={formData.details} onChange={(e) => setFormData({...formData, details: e.target.value})} style={{...styles.input, minHeight: '100px', fontFamily: 'inherit', resize: 'vertical'}} placeholder="Notes..." />
               </div>
               <div style={{display: 'flex', gap: '16px'}}>
-                <button onClick={handleSubmit} style={{...styles.button, ...styles.buttonPrimary, flex: 1}}>💾 {editMode ? 'Mettre a jour' : 'Enregistrer'}</button>
+                <button onClick={handleSubmit} style={{...styles.button, ...styles.buttonPrimary, flex: 1}}>{editMode ? 'Mettre a jour' : 'Enregistrer'}</button>
                 <button onClick={() => { resetForm(); setActiveSection('home'); }} style={{...styles.button, ...styles.buttonSecondary}}>Annuler</button>
               </div>
             </div>
@@ -416,5 +416,303 @@ export default function TrackApp() {
     );
   }
 
-  return <div>Section en cours...</div>;
+  if (activeSection === 'resume') {
+    const dossiersParAnnee = dossiers.reduce((acc, d) => {
+      const year = new Date(d.date).getFullYear();
+      if (!acc[year]) acc[year] = [];
+      acc[year].push(d);
+      return acc;
+    }, {});
+    return (
+      <div style={styles.container}>
+        <NavBar />
+        <div style={{maxWidth: '1400px', margin: '0 auto', padding: '32px 16px'}}>
+          <div style={styles.card}>
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px'}}>
+              <h1 style={{fontSize: '32px', fontWeight: 'bold', color: '#1F2937'}}>Resume des dossiers</h1>
+              <button onClick={() => setActiveSection('home')} style={{...styles.button, ...styles.buttonSecondary}}>Retour</button>
+            </div>
+            {dossiers.length === 0 ? (
+              <div style={{textAlign: 'center', padding: '48px 0'}}>
+                <div style={{fontSize: '64px', marginBottom: '16px'}}>📋</div>
+                <p style={{fontSize: '18px', color: '#6B7280', marginBottom: '24px'}}>Aucun dossier enregistre</p>
+                <button onClick={() => setActiveSection('nouveau')} style={{...styles.button, ...styles.buttonPrimary}}>Creer un dossier</button>
+              </div>
+            ) : (
+              <div style={{display: 'flex', flexDirection: 'column', gap: '32px'}}>
+                {Object.keys(dossiersParAnnee).sort((a, b) => b - a).map(year => (
+                  <div key={year}>
+                    <h2 style={{fontSize: '24px', fontWeight: 'bold', color: '#1F2937', marginBottom: '16px'}}>Annee {year}</h2>
+                    <div style={{overflowX: 'auto'}}>
+                      <table style={{width: '100%', borderCollapse: 'collapse'}}>
+                        <thead>
+                          <tr style={{background: '#F9FAFB'}}>
+                            <th style={{padding: '12px', textAlign: 'left', fontSize: '14px', fontWeight: '600', color: '#374151'}}>ID</th>
+                            <th style={{padding: '12px', textAlign: 'left', fontSize: '14px', fontWeight: '600', color: '#374151'}}>Chauffeur</th>
+                            <th style={{padding: '12px', textAlign: 'left', fontSize: '14px', fontWeight: '600', color: '#374151'}}>Date</th>
+                            <th style={{padding: '12px', textAlign: 'right', fontSize: '14px', fontWeight: '600', color: '#374151'}}>Revenus</th>
+                            <th style={{padding: '12px', textAlign: 'center', fontSize: '14px', fontWeight: '600', color: '#374151'}}>Statut</th>
+                            <th style={{padding: '12px', textAlign: 'center', fontSize: '14px', fontWeight: '600', color: '#374151'}}>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dossiersParAnnee[year].sort((a, b) => new Date(b.dateCreation) - new Date(a.dateCreation)).map((d, i) => (
+                            <tr key={i} style={{borderTop: '1px solid #E5E7EB'}}>
+                              <td style={{padding: '12px', fontWeight: '600', color: '#1F2937'}}>{d.id}</td>
+                              <td style={{padding: '12px', color: '#374151'}}>{d.chauffeur}</td>
+                              <td style={{padding: '12px', color: '#6B7280'}}>{new Date(d.date).toLocaleDateString('fr-FR')}</td>
+                              <td style={{padding: '12px', textAlign: 'right', fontWeight: '600', color: d.revenus >= 0 ? '#10B981' : '#EF4444'}}>{formatCurrency(d.revenus)}</td>
+                              <td style={{padding: '12px', textAlign: 'center'}}>
+                                <span style={{display: 'inline-block', padding: '4px 12px', borderRadius: '16px', fontSize: '12px', fontWeight: '600', background: d.verrouille ? '#FEE2E2' : '#D1FAE5', color: d.verrouille ? '#991B1B' : '#065F46'}}>
+                                  {d.verrouille ? 'Verrouille' : 'Actif'}
+                                </span>
+                              </td>
+                              <td style={{padding: '12px', textAlign: 'center'}}>
+                                <div style={{display: 'flex', gap: '8px', justifyContent: 'center'}}>
+                                  <button onClick={() => viewDossier(d)} style={{padding: '8px', background: '#EFF6FF', border: 'none', borderRadius: '6px', cursor: 'pointer'}}>👁️</button>
+                                  {!d.verrouille && (
+                                    <button onClick={() => editDossier(d)} style={{padding: '8px', background: '#D1FAE5', border: 'none', borderRadius: '6px', cursor: 'pointer'}}>✏️</button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {historique.length > 0 && (
+              <div style={{marginTop: '48px', paddingTop: '32px', borderTop: '2px solid #E5E7EB'}}>
+                <h2 style={{fontSize: '24px', fontWeight: 'bold', color: '#1F2937', marginBottom: '24px'}}>Historique des vidages</h2>
+                <div style={{display: 'flex', flexDirection: 'column', gap: '16px'}}>
+                  {historique.sort((a, b) => new Date(b.date) - new Date(a.date)).map((h, i) => (
+                    <div key={i} style={{background: '#F5F3FF', borderRadius: '12px', padding: '24px', borderLeft: '4px solid #8B5CF6'}}>
+                      <div style={{display: 'flex', justifyContent: 'space-between'}}>
+                        <div>
+                          <p style={{fontSize: '18px', fontWeight: '600', color: '#1F2937', marginBottom: '8px'}}>Dossiers {h.plage}</p>
+                          <p style={{color: '#6B7280', marginBottom: '4px'}}>{new Date(h.date).toLocaleString('fr-FR')}</p>
+                          <p style={{fontSize: '14px', color: '#9CA3AF'}}>{h.nbDossiers} dossiers</p>
+                        </div>
+                        <p style={{fontSize: '28px', fontWeight: 'bold', color: '#8B5CF6'}}>{formatCurrency(h.montant)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (activeSection === 'detail' && selectedDossier) {
+    return (
+      <div style={styles.container}>
+        <NavBar />
+        <div style={{maxWidth: '1000px', margin: '0 auto', padding: '32px 16px'}}>
+          <div style={styles.card}>
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px'}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: '16px'}}>
+                <h1 style={{fontSize: '32px', fontWeight: 'bold', color: '#1F2937'}}>Dossier {selectedDossier.id}</h1>
+                {selectedDossier.verrouille && (
+                  <span style={{padding: '6px 16px', borderRadius: '16px', fontSize: '14px', fontWeight: '600', background: '#FEE2E2', color: '#991B1B'}}>Verrouille</span>
+                )}
+              </div>
+              <div style={{display: 'flex', gap: '12px'}}>
+                {!selectedDossier.verrouille && (
+                  <button onClick={() => editDossier(selectedDossier)} style={{...styles.button, ...styles.buttonPrimary}}>Modifier</button>
+                )}
+                <button onClick={() => { setSelectedDossier(null); setActiveSection('resume'); }} style={{...styles.button, ...styles.buttonSecondary}}>Retour</button>
+              </div>
+            </div>
+            <div style={{display: 'flex', flexDirection: 'column', gap: '24px'}}>
+              <div style={{background: '#EFF6FF', borderRadius: '12px', padding: '24px'}}>
+                <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>Informations</h2>
+                <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px'}}>
+                  {[
+                    { label: 'Date', value: new Date(selectedDossier.date).toLocaleDateString('fr-FR') },
+                    { label: 'Chauffeur', value: selectedDossier.chauffeur },
+                    { label: 'Telephone', value: selectedDossier.telephone },
+                    { label: 'Immatriculation', value: selectedDossier.immatriculation },
+                    { label: 'Valeur', value: formatCurrency(parseFloat(selectedDossier.valeur)) }
+                  ].map((item, i) => (
+                    <div key={i}>
+                      <p style={{fontSize: '14px', color: '#6B7280', marginBottom: '4px'}}>{item.label}</p>
+                      <p style={{fontSize: '18px', fontWeight: '600', color: '#1F2937'}}>{item.value}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div style={{background: '#FFF7ED', borderRadius: '12px', padding: '24px'}}>
+                <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>Depenses</h2>
+                <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px'}}>
+                  {[
+                    { label: 'Location', value: selectedDossier.location },
+                    { label: 'Frais gare', value: selectedDossier.fraisGare },
+                    { label: 'Frais route', value: selectedDossier.fraisRoute },
+                    { label: 'Frais Nzerekore', value: selectedDossier.fraisNzerekore },
+                    { label: 'Frais caisse', value: selectedDossier.fraisCaisse },
+                    { label: 'Coupe', value: selectedDossier.coupe }
+                  ].map((item, i) => (
+                    <div key={i}>
+                      <p style={{fontSize: '14px', color: '#6B7280', marginBottom: '4px'}}>{item.label}</p>
+                      <p style={{fontSize: '18px', fontWeight: '600', color: '#1F2937'}}>{formatCurrency(parseFloat(item.value) || 0)}</p>
+                    </div>
+                  ))}
+                </div>
+                <div style={{marginTop: '24px', paddingTop: '24px', borderTop: '2px solid #FED7AA'}}>
+                  <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px'}}>
+                    <div style={{background: 'white', borderRadius: '8px', padding: '16px'}}>
+                      <p style={{fontSize: '14px', color: '#6B7280', marginBottom: '4px'}}>Total depenses</p>
+                      <p style={{fontSize: '24px', fontWeight: 'bold', color: '#F97316'}}>{formatCurrency(selectedDossier.totalDepenses)}</p>
+                    </div>
+                    <div style={{background: 'white', borderRadius: '8px', padding: '16px'}}>
+                      <p style={{fontSize: '14px', color: '#6B7280', marginBottom: '4px'}}>Revenus nets</p>
+                      <p style={{fontSize: '24px', fontWeight: 'bold', color: selectedDossier.revenus >= 0 ? '#10B981' : '#EF4444'}}>{formatCurrency(selectedDossier.revenus)}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {selectedDossier.details && (
+                <div style={{background: '#F9FAFB', borderRadius: '12px', padding: '24px'}}>
+                  <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>Details</h2>
+                  <p style={{color: '#374151', lineHeight: '1.6', whiteSpace: 'pre-wrap'}}>{selectedDossier.details}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (activeSection === 'caisse') {
+    const caisseInfo = getCaisseInfo();
+    return (
+      <div style={styles.container}>
+        <NavBar />
+        <div style={{maxWidth: '1000px', margin: '0 auto', padding: '32px 16px'}}>
+          <div style={styles.card}>
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px'}}>
+              <h1 style={{fontSize: '32px', fontWeight: 'bold', color: '#1F2937'}}>Caisse</h1>
+              <button onClick={() => setActiveSection('home')} style={{...styles.button, ...styles.buttonSecondary}}>Retour</button>
+            </div>
+            <div style={{display: 'flex', flexDirection: 'column', gap: '24px'}}>
+              <div style={{background: 'linear-gradient(to right, #8B5CF6, #6366F1)', borderRadius: '16px', padding: '32px', color: 'white'}}>
+                <div style={{display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px'}}>
+                  <span style={{fontSize: '32px'}}>💼</span>
+                  <p style={{fontSize: '18px', opacity: 0.9}}>Montant en caisse</p>
+                </div>
+                <p style={{fontSize: '48px', fontWeight: 'bold', marginBottom: '16px'}}>{formatCurrency(caisseInfo.total)}</p>
+                <div style={{display: 'flex', alignItems: 'center', gap: '16px', fontSize: '14px', opacity: 0.9}}>
+                  <span>{caisseInfo.count} dossiers</span>
+                  <span>•</span>
+                  <span style={{fontWeight: '600', fontSize: '18px'}}>{caisseInfo.displayCount}</span>
+                </div>
+              </div>
+              {caisseInfo.canVider && (
+                <div style={{background: '#FFFBEB', border: '2px solid #FCD34D', borderRadius: '12px', padding: '24px'}}>
+                  <div style={{display: 'flex', gap: '16px'}}>
+                    <span style={{fontSize: '32px'}}>⚠️</span>
+                    <div style={{flex: 1}}>
+                      <h3 style={{fontSize: '18px', fontWeight: 'bold', color: '#92400E', marginBottom: '8px'}}>Serie de 50 dossiers atteinte</h3>
+                      <p style={{color: '#78350F', marginBottom: '16px', fontSize: '14px'}}>Vous pouvez vider la caisse. Cela verrouillera les 50 premiers dossiers.</p>
+                      <button onClick={viderCaisse} style={{...styles.button, background: '#F59E0B', color: 'white'}}>Vider la caisse</button>
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div style={{background: '#EFF6FF', borderRadius: '12px', padding: '24px'}}>
+                <h2 style={{fontSize: '20px', fontWeight: 'bold', marginBottom: '16px', color: '#1F2937'}}>Informations</h2>
+                <div style={{display: 'flex', flexDirection: 'column', gap: '12px', color: '#374151'}}>
+                  <p>• Accumulation automatique des revenus nets</p>
+                  <p>• Vidage par serie de 50 dossiers</p>
+                  <p>• Verrouillage automatique apres vidage</p>
+                  <p>• Historique complet conserve</p>
+                </div>
+              </div>
+              <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px'}}>
+                {[
+                  { label: 'Dossiers actifs', value: caisseInfo.count, bg: '#D1FAE5', color: '#10B981' },
+                  { label: 'Vidages effectues', value: historique.length, bg: '#EDE9FE', color: '#8B5CF6' },
+                  { label: 'Total dossiers', value: dossiers.length, bg: '#FFEDD5', color: '#F97316' }
+                ].map((stat, i) => (
+                  <div key={i} style={{background: stat.bg, borderRadius: '12px', padding: '16px'}}>
+                    <p style={{fontSize: '14px', color: '#6B7280', marginBottom: '4px'}}>{stat.label}</p>
+                    <p style={{fontSize: '28px', fontWeight: 'bold', color: stat.color}}>{stat.value}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (activeSection === 'apropos') {
+    return (
+      <div style={styles.container}>
+        <NavBar />
+        <div style={{maxWidth: '1000px', margin: '0 auto', padding: '32px 16px'}}>
+          <div style={styles.card}>
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px'}}>
+              <h1 style={{fontSize: '32px', fontWeight: 'bold', color: '#1F2937'}}>A propos</h1>
+              <button onClick={() => setActiveSection('home')} style={{...styles.button, ...styles.buttonSecondary}}>Retour</button>
+            </div>
+            <div style={{display: 'flex', flexDirection: 'column', gap: '32px'}}>
+              <div>
+                <h2 style={{fontSize: '24px', fontWeight: 'bold', color: '#1F2937', marginBottom: '16px'}}>Presentation</h2>
+                <p style={{color: '#374151', lineHeight: '1.6', fontSize: '16px'}}>
+                  <strong>TRACK</strong> est une application pour faciliter la gestion des activites de transport de bagages par camion.
+                </p>
+              </div>
+              <div style={{background: '#EFF6FF', borderRadius: '12px', padding: '24px'}}>
+                <h2 style={{fontSize: '24px', fontWeight: 'bold', color: '#1F2937', marginBottom: '16px'}}>Fonctionnement</h2>
+                <div style={{display: 'flex', flexDirection: 'column', gap: '12px', color: '#374151'}}>
+                  <p>• Creation de dossiers avec ID unique par annee</p>
+                  <p>• Calcul automatique en temps reel</p>
+                  <p>• Gestion de caisse par serie de 50</p>
+                  <p>• Historique et verrouillage automatique</p>
+                </div>
+              </div>
+              <div style={{background: 'linear-gradient(to right, #FFF7ED, #FEF3C7)', borderRadius: '12px', padding: '24px'}}>
+                <h2 style={{fontSize: '24px', fontWeight: 'bold', color: '#1F2937', marginBottom: '16px'}}>Contact</h2>
+                <div style={{background: 'white', borderRadius: '12px', padding: '24px', borderLeft: '4px solid #F97316'}}>
+                  <div style={{display: 'flex', flexDirection: 'column', gap: '16px'}}>
+                    <div>
+                      <p style={{fontSize: '14px', color: '#6B7280', marginBottom: '4px'}}>Nom</p>
+                      <p style={{fontSize: '18px', fontWeight: '600', color: '#1F2937'}}>Cisse Mamadou Bailo</p>
+                    </div>
+                    <div>
+                      <p style={{fontSize: '14px', color: '#6B7280', marginBottom: '4px'}}>Telephone / WhatsApp</p>
+                      <p style={{fontSize: '16px', fontWeight: '600', color: '#1F2937', marginBottom: '4px'}}>Guinee: +224 621 49 10 20</p>
+                      <p style={{fontSize: '16px', fontWeight: '600', color: '#1F2937'}}>USA: +1 (267) 206-4417</p>
+                    </div>
+                    <div>
+                      <p style={{fontSize: '14px', color: '#6B7280', marginBottom: '4px'}}>Email</p>
+                      <p style={{fontSize: '16px', fontWeight: '600', color: '#2563EB'}}>bailo6c@gmail.com</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{textAlign: 'center', paddingTop: '24px', borderTop: '2px solid #E5E7EB'}}>
+                <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: '#6B7280', marginBottom: '8px'}}>
+                  <span style={{fontSize: '24px'}}>🚛</span>
+                  <span style={{fontWeight: '600'}}>TRACK v1.0</span>
+                </div>
+                <p style={{fontSize: '14px', color: '#9CA3AF'}}>Gestion de transport poids lourds</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
 }
